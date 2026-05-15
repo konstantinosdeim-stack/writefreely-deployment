@@ -1,0 +1,63 @@
+= Docker Compose Deployment
+
+== Σκοπός
+
+Σε αυτό το στάδιο υλοποιήθηκε η αρχική εκτέλεση της πλατφόρμας WriteFreely με χρήση Docker Compose.
+
+== Αρχεία
+
+Η εγκατάσταση βασίζεται στα παρακάτω αρχεία:
+
+* `docker/docker-compose.yml`
+* `docker/config.ini`
+
+Το αρχείο `docker-compose.yml` ορίζει το container της εφαρμογής, το port mapping και τα volumes που απαιτούνται για το configuration και τη βάση δεδομένων SQLite.
+
+== Εκκίνηση υπηρεσίας
+
+Η εφαρμογή εκκινείται με την εντολή:
+
+[source,bash]
+----
+docker compose -f docker\docker-compose.yml up -d
+----
+
+== Έλεγχος λειτουργίας
+
+Η λειτουργία του container ελέγχθηκε με την εντολή:
+
+[source,bash]
+----
+docker ps
+----
+
+Το container `writefreely` εμφανίστηκε σε κατάσταση `Up` και η υπηρεσία ήταν διαθέσιμη στη διεύθυνση:
+
+[source]
+----
+http://localhost:8080
+----
+
+== Αρχικοποίηση βάσης δεδομένων
+
+Κατά την πρώτη εκτέλεση απαιτήθηκε αρχικοποίηση της SQLite βάσης δεδομένων με την εντολή:
+
+[source,bash]
+----
+docker compose -f docker\docker-compose.yml run --rm writefreely --init-db
+----
+
+== Δημιουργία διαχειριστή
+
+Για τη δοκιμή της εφαρμογής δημιουργήθηκε demo admin χρήστης:
+
+[source,bash]
+----
+docker compose -f docker\docker-compose.yml run --rm writefreely --create-admin adminuser:admin123
+----
+
+Ο χρήστης αυτός χρησιμοποιείται μόνο για τοπική δοκιμή και όχι για production περιβάλλον.
+
+== Αποτέλεσμα
+
+Μετά την εκκίνηση της εφαρμογής πραγματοποιήθηκε επιτυχής σύνδεση στο WriteFreely και εμφανίστηκε η σελίδα δημιουργίας νέου post.
