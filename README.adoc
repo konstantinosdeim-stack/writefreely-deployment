@@ -1,0 +1,50 @@
+= WriteFreely Deployment on Docker Swarm
+
+== Περιγραφή
+
+Το παρόν project αφορά την εγκατάσταση και λειτουργία της πλατφόρμας WriteFreely με χρήση Docker, Docker Swarm και Ansible.
+
+Το WriteFreely είναι μία ελαφριά πλατφόρμα blogging για αποκεντρωμένη δημοσίευση περιεχομένου.
+
+== Στόχοι του project
+
+* Εκτέλεση του WriteFreely με Docker Compose
+* Εκτέλεση της εφαρμογής σε Docker Swarm
+* Προετοιμασία worker nodes με Ansible
+* Αυτοματοποίηση του deployment
+* Υλοποίηση μηχανισμού autoscaling
+* Εκτέλεση stress tests
+* Τεκμηρίωση της διαδικασίας σε AsciiDoc
+
+== Δομή repository
+
+[source]
+----
+writefreely-deployment/
+├── docker/
+│   ├── docker-compose.yml
+│   └── config.ini
+├── swarm/
+│   └── stack.yml
+├── ansible/
+│   ├── inventory.ini
+│   └── playbook.yml
+├── docs/
+│   ├── architecture.adoc
+│   ├── deployment.adoc
+│   ├── ansible.adoc
+│   └── autoscaling.adoc
+└── scripts/
+    ├── stress-test.sh
+    └── scale-service.sh
+----
+
+== Τεχνολογίες
+
+* WriteFreely
+* Docker
+* Docker Compose
+* Docker Swarm
+* Ansible
+* Bash scripts
+* AsciiDoc
