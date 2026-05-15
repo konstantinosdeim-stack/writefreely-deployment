@@ -1,0 +1,14 @@
+version: "3.8"
+
+services:
+  writefreely:
+    image: writeas/writefreely:latest
+    ports:
+      - "8080:8080"
+    volumes:
+      - ../docker/config.ini:/go/config.ini:ro
+      - ../docker/data:/go/data
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
