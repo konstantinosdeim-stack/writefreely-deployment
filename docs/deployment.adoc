@@ -61,3 +61,57 @@ docker compose -f docker\docker-compose.yml run --rm writefreely --create-admin 
 == Αποτέλεσμα
 
 Μετά την εκκίνηση της εφαρμογής πραγματοποιήθηκε επιτυχής σύνδεση στο WriteFreely και εμφανίστηκε η σελίδα δημιουργίας νέου post.
+
+== Docker Swarm Scaling
+
+Σε αυτό το στάδιο ελέγχθηκε η δυνατότητα χειροκίνητου scaling της υπηρεσίας WriteFreely μέσα από το Docker Swarm.
+
+Αρχικά η υπηρεσία εκτελούνταν με ένα replica, όπως φαίνεται από την εντολή:
+
+[source,bash]
+----
+docker service ls
+----
+
+Η έξοδος έδειξε ότι το service `writefreely_writefreely` είχε κατάσταση `1/1`, δηλαδή ένα ενεργό replica.
+
+Στη συνέχεια πραγματοποιήθηκε αύξηση των replicas σε δύο με την εντολή:
+
+[source,bash]
+----
+docker service scale writefreely_writefreely=2
+----
+
+Η κατάσταση της υπηρεσίας ελέγχθηκε με τις εντολές:
+
+[source,bash]
+----
+docker service ls
+docker service ps writefreely_writefreely
+----
+
+Μετά το scaling, η υπηρεσία εμφάνισε δύο ενεργά replicas σε κατάσταση `Running`. Αυτό επιβεβαιώνει ότι το Docker Swarm μπορεί να αυξήσει δυναμικά τον αριθμό των containers που εξυπηρετούν την εφαρμογή.
+
+Για επιστροφή στην αρχική κατάσταση, η υπηρεσία μειώθηκε ξανά σε ένα replica:
+
+[source,bash]
+----
+docker service scale writefreely_writefreely=1
+----
+
+Ο τελικός έλεγχος έγινε με:
+
+[source,bash]
+----
+docker service ls
+----
+
+όπου η υπηρεσία εμφανίστηκε ξανά με κατάσταση `1/1`.
+
+=== Παρατήρηση
+
+Παρότι το manual scaling λειτούργησε επιτυχώς, για πραγματικό production περιβάλλον με πολλαπλά replicas θα ήταν προτιμότερη η χρήση εξωτερικής κοινόχρηστης βάσης δεδομένων, όπως MySQL ή PostgreSQL, αντί για τοπική SQLite βάση. Αυτό θα επέτρεπε σε όλα τα replicas να χρησιμοποιούν τα ίδια δεδομένα με ασφαλέστερο και πιο αξιόπιστο τρόπο.
+
+=== Συμπέρασμα
+
+Το Docker Swarm deployment επιβεβαιώθηκε ότι μπορεί να εκτελέσει την εφαρμογή WriteFreely ως service και να μεταβάλει τον αριθμό των replicas μέσω της εντολής `docker service scale`.
