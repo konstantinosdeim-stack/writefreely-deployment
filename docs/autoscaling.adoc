@@ -1,0 +1,123 @@
+= Stress Testing και Autoscaling
+
+== Σκοπός
+
+Σε αυτό το στάδιο υλοποιήθηκαν βοηθητικά scripts για τον έλεγχο φόρτου της υπηρεσίας WriteFreely και για τη χειροκίνητη μεταβολή των replicas στο Docker Swarm.
+
+Ο στόχος είναι να παρουσιαστεί η βασική λογική ενός μηχανισμού scaling, όπου η υπηρεσία μπορεί να αυξάνει ή να μειώνει τον αριθμό των containers ανάλογα με τις ανάγκες.
+
+== Προϋποθέσεις
+
+Πριν την εκτέλεση των scripts πρέπει να τρέχει το WriteFreely ως Docker Swarm service.
+
+Ο έλεγχος γίνεται με:
+
+[source,bash]
+----
+docker service ls
+----
+
+Η υπηρεσία πρέπει να εμφανίζεται ως:
+
+[source]
+----
+writefreely_writefreely
+----
+
+== Stress Test Script
+
+Το αρχείο `scripts/stress-test.sh` χρησιμοποιείται για την εκτέλεση δοκιμής φόρτου προς την εφαρμογή.
+
+Το script στέλνει πολλαπλά αιτήματα στη διεύθυνση:
+
+[source]
+----
+http://localhost:8080
+----
+
+Η βασική λογική του script είναι:
+
+[source,bash]
+----
+URL="http://localhost:8080"
+REQUESTS=500
+CONCURRENCY=20
+
+docker run --rm --network host jordi/ab -n $REQUESTS -c $CONCURRENCY $URL/
+----
+
+Με αυτόν τον τρόπο εκτελούνται 500 συνολικά requests με 20 ταυτόχρονες συνδέσεις.
+
+== Εκτέλεση Stress Test
+
+Το script εκτελείται με:
+
+[source,bash]
+----
+bash scripts/stress-test.sh
+----
+
+Κατά την εκτέλεση εμφανίζονται πληροφορίες σχετικά με τον αριθμό των requests, το concurrency και τα αποτελέσματα της δοκιμής.
+
+== Scaling Script
+
+Το αρχείο `scripts/scale-service.sh` χρησιμοποιείται για τη μεταβολή του αριθμού replicas της υπηρεσίας WriteFreely.
+
+Η υπηρεσία που γίνεται scale είναι:
+
+[source]
+----
+writefreely_writefreely
+----
+
+Το script ελέγχει τον τρέχοντα αριθμό replicas και:
+
+* αν η υπηρεσία έχει λιγότερα από 2 replicas, την αυξάνει σε 2
+* αν η υπηρεσία έχει ήδη 2 ή περισσότερα replicas, τη μειώνει ξανά σε 1
+
+Η βασική λογική είναι:
+
+[source,bash]
+----
+SERVICE_NAME="writefreely_writefreely"
+CURRENT_REPLICAS=$(docker service ls --filter name=$SERVICE_NAME --format "{{.Replicas}}" | cut -d "/" -f 1)
+
+if [ "$CURRENT_REPLICAS" -lt 2 ]; then
+  docker service scale $SERVICE_NAME=2
+else
+  docker service scale $SERVICE_NAME=1
+fi
+----
+
+== Εκτέλεση Scaling Script
+
+Το script εκτελείται με:
+
+[source,bash]
+----
+bash scripts/scale-service.sh
+----
+
+Μετά την εκτέλεση ελέγχεται η κατάσταση της υπηρεσίας:
+
+[source,bash]
+----
+docker service ls
+docker service ps writefreely_writefreely
+----
+
+== Αποτέλεσμα
+
+Με τη χρήση των παραπάνω scripts επιβεβαιώθηκε ότι η υπηρεσία μπορεί να μεταβάλει τον αριθμό των replicas στο Docker Swarm.
+
+Η διαδικασία αυτή αποτελεί ένα απλό παράδειγμα scaling μηχανισμού. Δεν αποτελεί πλήρως αυτοματοποιημένο autoscaler με συνεχή παρακολούθηση CPU ή response time, αλλά δείχνει τη βασική λογική της δυναμικής αύξησης και μείωσης replicas.
+
+== Παρατήρηση για Production Περιβάλλον
+
+Η εφαρμογή στο παρόν setup χρησιμοποιεί SQLite βάση δεδομένων. Αν και το scaling σε πολλαπλά replicas μπορεί να εκτελεστεί σε εργαστηριακό επίπεδο, για πραγματικό production περιβάλλον θα ήταν προτιμότερη η χρήση εξωτερικής κοινόχρηστης βάσης δεδομένων, όπως MySQL ή PostgreSQL.
+
+Με αυτόν τον τρόπο όλα τα replicas θα χρησιμοποιούν κοινό storage και η εφαρμογή θα μπορεί να λειτουργήσει πιο αξιόπιστα σε distributed περιβάλλον.
+
+== Συμπέρασμα
+
+Το στάδιο αυτό δείχνει ότι το WriteFreely μπορεί να εκτελεστεί ως Docker Swarm service και ότι ο αριθμός των replicas μπορεί να αλλάζει με χρήση scripts. Η υλοποίηση αυτή αποτελεί τη βάση για πιο ολοκληρωμένο autoscaling μηχανισμό, ο οποίος θα μπορούσε να επεκταθεί με παρακολούθηση μετρικών, όπως CPU usage, memory usage ή response time.
