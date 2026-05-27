@@ -62,6 +62,50 @@ docker compose -f docker\docker-compose.yml run --rm writefreely --create-admin 
 
 Μετά την εκκίνηση της εφαρμογής πραγματοποιήθηκε επιτυχής σύνδεση στο WriteFreely και εμφανίστηκε η σελίδα δημιουργίας νέου post.
 
+== Docker Swarm Deployment
+
+Μετά την επιτυχή εκτέλεση με Docker Compose, η εφαρμογή μεταφέρθηκε σε Docker Swarm.
+
+Αρχικά ενεργοποιήθηκε το Swarm mode με την εντολή:
+
+[source,bash]
+----
+docker swarm init
+----
+
+Η κατάσταση του node ελέγχθηκε με:
+
+[source,bash]
+----
+docker node ls
+----
+
+Ο τοπικός κόμβος εμφανίστηκε ως `Leader`, με κατάσταση `Ready` και διαθεσιμότητα `Active`.
+
+Το αρχείο `swarm/stack.yml` χρησιμοποιήθηκε για το deployment της υπηρεσίας στο Swarm:
+
+[source,bash]
+----
+docker stack deploy -c swarm\stack.yml writefreely
+----
+
+Η κατάσταση της υπηρεσίας ελέγχθηκε με:
+
+[source,bash]
+----
+docker service ls
+docker service ps writefreely_writefreely
+----
+
+Το service `writefreely_writefreely` εκτελέστηκε επιτυχώς με ένα replica σε κατάσταση `Running`.
+
+Η εφαρμογή ήταν διαθέσιμη στη διεύθυνση:
+
+[source]
+----
+http://localhost:8080
+----
+
 == Docker Swarm Scaling
 
 Σε αυτό το στάδιο ελέγχθηκε η δυνατότητα χειροκίνητου scaling της υπηρεσίας WriteFreely μέσα από το Docker Swarm.
@@ -115,3 +159,4 @@ docker service ls
 === Συμπέρασμα
 
 Το Docker Swarm deployment επιβεβαιώθηκε ότι μπορεί να εκτελέσει την εφαρμογή WriteFreely ως service και να μεταβάλει τον αριθμό των replicas μέσω της εντολής `docker service scale`.
+
