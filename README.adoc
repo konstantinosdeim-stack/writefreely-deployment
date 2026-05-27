@@ -51,6 +51,7 @@ writefreely-deployment/
 
 == Οδηγίες Εκτέλεσης
 
+
 === Docker Compose
 
 Για εκκίνηση της εφαρμογής τοπικά:
@@ -137,3 +138,4 @@ ansible-playbook -i inventory.ini playbook.yml --ask-pass --ask-become-pass
 * `docs/deployment.adoc`
 * `docs/autoscaling.adoc`
 * `docs/ansible.adoc`
+
