@@ -1,0 +1,117 @@
+= Αρχιτεκτονική Συστήματος
+
+== Περιγραφή
+
+Το project αφορά την εγκατάσταση και λειτουργία της πλατφόρμας WriteFreely με χρήση Docker, Docker Compose, Docker Swarm και Ansible.
+
+Η εφαρμογή εκτελείται μέσα σε container και είναι διαθέσιμη μέσω του port `8080`.
+
+== Βασικά Συστατικά
+
+Η αρχιτεκτονική αποτελείται από τα παρακάτω βασικά μέρη:
+
+* WriteFreely application container
+* Docker Compose για τοπική εκτέλεση
+* Docker Swarm για εκτέλεση ως service
+* SQLite database για αποθήκευση δεδομένων στο εργαστηριακό setup
+* Ansible για αυτοματοποίηση προετοιμασίας VM
+* Bash scripts για stress testing και scaling
+
+== Docker Compose Architecture
+
+Στο αρχικό στάδιο χρησιμοποιήθηκε Docker Compose για την τοπική εκτέλεση της εφαρμογής.
+
+Το αρχείο `docker/docker-compose.yml` ορίζει:
+
+* το Docker image της εφαρμογής
+* το port mapping `8080:8080`
+* το αρχείο ρυθμίσεων `config.ini`
+* τον φάκελο δεδομένων για τη βάση SQLite
+
+Η εφαρμογή γίνεται διαθέσιμη στη διεύθυνση:
+
+[source]
+----
+http://localhost:8080
+----
+
+== Docker Swarm Architecture
+
+Στο επόμενο στάδιο η εφαρμογή εκτελέστηκε ως Docker Swarm service.
+
+Το αρχείο `swarm/stack.yml` χρησιμοποιείται για το deployment της υπηρεσίας στο Swarm.
+
+Η υπηρεσία ονομάζεται:
+
+[source]
+----
+writefreely_writefreely
+----
+
+Το Swarm επιτρέπει:
+
+* εκτέλεση της εφαρμογής ως service
+* έλεγχο replicas
+* χειροκίνητο scaling
+* επανεκκίνηση containers σε περίπτωση αποτυχίας
+
+== Ansible Architecture
+
+Το Ansible χρησιμοποιήθηκε για την προετοιμασία Debian VM.
+
+Το inventory περιέχει το VM:
+
+[source]
+----
+debian-vm
+----
+
+Το playbook εγκαθιστά και ενεργοποιεί το Docker service στο VM.
+
+Με αυτόν τον τρόπο η προετοιμασία ενός node μπορεί να γίνει αυτοματοποιημένα και επαναλήψιμα.
+
+== Autoscaling / Scaling Logic
+
+Για το εργαστηριακό setup δημιουργήθηκαν δύο scripts:
+
+* `scripts/stress-test.sh`
+* `scripts/scale-service.sh`
+
+Το πρώτο script χρησιμοποιείται για την παραγωγή φόρτου προς την εφαρμογή.
+
+Το δεύτερο script αλλάζει τον αριθμό replicas της υπηρεσίας στο Docker Swarm.
+
+Η λογική αυτή αποτελεί απλό παράδειγμα scaling και μπορεί να επεκταθεί σε πιο ολοκληρωμένο autoscaling μηχανισμό με χρήση metrics όπως CPU usage, memory usage ή response time.
+
+== Παρατήρηση για Βάση Δεδομένων
+
+Στο παρόν εργαστηριακό setup χρησιμοποιείται SQLite βάση δεδομένων.
+
+Για πραγματικό production περιβάλλον με πολλαπλά replicas θα ήταν προτιμότερη η χρήση εξωτερικής βάσης δεδομένων, όπως MySQL ή PostgreSQL, ώστε όλα τα replicas να χρησιμοποιούν κοινό storage.
+
+== Συνολική Ροή
+
+Η συνολική ροή του project είναι:
+
+[source]
+----
+Developer
+   |
+   | Git Repository
+   |
+   v
+Docker Compose
+   |
+   v
+Docker Swarm Service
+   |
+   v
+Manual Scaling / Stress Testing
+   |
+   v
+Ansible VM Preparation
+----
+
+== Συμπέρασμα
+
+Η αρχιτεκτονική του project δείχνει πώς μία εφαρμογή blogging μπορεί να εκτελεστεί σε containerized περιβάλλον, να μεταφερθεί σε Docker Swarm και να υποστηρίξει βασικές λειτουργίες scaling και αυτοματοποίησης μέσω Ansible.
