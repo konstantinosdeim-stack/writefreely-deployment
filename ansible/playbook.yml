@@ -1,0 +1,23 @@
+---
+- name: Prepare Debian VM for Docker deployment
+  hosts: debian
+  become: true
+
+  tasks:
+    - name: Update apt package index
+      apt:
+        update_cache: true
+
+    - name: Install required packages
+      apt:
+        name:
+          - docker.io
+          - curl
+          - git
+        state: present
+
+    - name: Enable and start Docker service
+      systemd:
+        name: docker
+        enabled: true
+        state: started
