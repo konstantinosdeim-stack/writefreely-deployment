@@ -48,3 +48,92 @@ writefreely-deployment/
 * Ansible
 * Bash scripts
 * AsciiDoc
+
+== Οδηγίες Εκτέλεσης
+
+=== Docker Compose
+
+Για εκκίνηση της εφαρμογής τοπικά:
+
+[source,bash]
+----
+docker compose -f docker/docker-compose.yml up -d
+----
+
+Έλεγχος container:
+
+[source,bash]
+----
+docker ps
+----
+
+Η εφαρμογή είναι διαθέσιμη στη διεύθυνση:
+
+[source]
+----
+http://localhost:8080
+----
+
+=== Docker Swarm
+
+Αρχικοποίηση Swarm:
+
+[source,bash]
+----
+docker swarm init
+----
+
+Deployment του stack:
+
+[source,bash]
+----
+docker stack deploy -c swarm/stack.yml writefreely
+----
+
+Έλεγχος υπηρεσίας:
+
+[source,bash]
+----
+docker service ls
+docker service ps writefreely_writefreely
+----
+
+Scaling σε 2 replicas:
+
+[source,bash]
+----
+docker service scale writefreely_writefreely=2
+----
+
+Επιστροφή σε 1 replica:
+
+[source,bash]
+----
+docker service scale writefreely_writefreely=1
+----
+
+=== Ansible
+
+Το Ansible χρησιμοποιήθηκε για την προετοιμασία Debian VM με Docker.
+
+Έλεγχος σύνδεσης:
+
+[source,bash]
+----
+ansible -i inventory.ini debian -m ping --ask-pass --ask-become-pass
+----
+
+Εκτέλεση playbook:
+
+[source,bash]
+----
+ansible-playbook -i inventory.ini playbook.yml --ask-pass --ask-become-pass
+----
+
+=== Τεκμηρίωση
+
+Η αναλυτική τεκμηρίωση βρίσκεται στα αρχεία:
+
+* `docs/deployment.adoc`
+* `docs/autoscaling.adoc`
+* `docs/ansible.adoc`
