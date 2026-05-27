@@ -1,0 +1,108 @@
+= Ansible Αυτοματοποίηση
+
+== Σκοπός
+
+Σε αυτό το στάδιο χρησιμοποιήθηκε το Ansible για την αυτοματοποίηση της προετοιμασίας ενός Debian VM.
+
+Ο στόχος ήταν το VM να μπορεί να χρησιμοποιηθεί ως node για Docker deployment, χωρίς να γίνονται όλα τα βήματα χειροκίνητα.
+
+== Περιβάλλον
+
+Το Ansible εκτελέστηκε μέσα από το Debian VM και χρησιμοποιήθηκε SSH σύνδεση προς το ίδιο VM.
+
+Στοιχεία VM:
+
+[source]
+----
+IP: 192.168.191.128
+User: deisss
+OS: Debian Linux
+----
+
+== Inventory
+
+Το αρχείο `ansible/inventory.ini` περιέχει τον ορισμό του host:
+
+[source,ini]
+----
+[debian]
+debian-vm ansible_host=192.168.191.128 ansible_user=deisss
+
+[debian:vars]
+ansible_become=true
+ansible_become_method=sudo
+----
+
+== Playbook
+
+Το αρχείο `ansible/playbook.yml` χρησιμοποιείται για την εγκατάσταση των απαραίτητων πακέτων και την ενεργοποίηση του Docker service.
+
+Οι βασικές εργασίες του playbook είναι:
+
+* ενημέρωση του apt package index
+* εγκατάσταση Docker
+* εγκατάσταση βοηθητικών εργαλείων, όπως `curl` και `git`
+* ενεργοποίηση και εκκίνηση του Docker service
+
+== Έλεγχος σύνδεσης με Ansible
+
+Πριν την εκτέλεση του playbook έγινε έλεγχος σύνδεσης με την εντολή:
+
+[source,bash]
+----
+ansible -i inventory.ini debian -m ping --ask-pass --ask-become-pass
+----
+
+Το αποτέλεσμα ήταν επιτυχές:
+
+[source]
+----
+debian-vm | SUCCESS
+ping: pong
+----
+
+== Εκτέλεση Playbook
+
+Το playbook εκτελέστηκε με την εντολή:
+
+[source,bash]
+----
+ansible-playbook -i inventory.ini playbook.yml --ask-pass --ask-become-pass
+----
+
+Κατά την εκτέλεση ζητήθηκε ο κωδικός SSH και ο κωδικός για sudo privileges.
+
+== Αποτέλεσμα
+
+Η εκτέλεση του playbook ολοκληρώθηκε επιτυχώς με αποτέλεσμα:
+
+[source]
+----
+failed=0
+unreachable=0
+----
+
+Στη συνέχεια επιβεβαιώθηκε ότι το Docker εγκαταστάθηκε σωστά με:
+
+[source,bash]
+----
+docker --version
+----
+
+και ότι το Docker service εκτελείται κανονικά με:
+
+[source,bash]
+----
+sudo systemctl status docker
+----
+
+Το Docker service εμφανίστηκε ως:
+
+[source]
+----
+active (running)
+----
+
+== Συμπέρασμα
+
+Με τη χρήση του Ansible αυτοματοποιήθηκε η προετοιμασία του Debian VM για χρήση με Docker. Αυτό μειώνει τα χειροκίνητα βήματα και επιτρέπει την επαναληψιμότητα της διαδικασίας σε περισσότερους κόμβους.
